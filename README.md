@@ -9,19 +9,27 @@ ValueScout ranks Indian equities using peer valuations, financial quality, liqui
 - Filter the undervalued screen by market cap, return on equity and debt.
 - Open a stock report to see the peer group, price history, risk flags and scenario assumptions.
 - Use Ask Scout for rule-based searches such as “P/E below 15 and ROE above 12” or “Compare INFY and TCS”.
-- Compare up to four companies and export the selected screen to CSV.
+- Use **All stocks** to browse the whole directory. Results scroll continuously. Search, comparison, CSV exports and the assistant have no fixed result count. Ask for “top 20 undervalued” to limit an answer yourself.
+- Use **News** for market or watchlist headlines, open company news from a report, or ask “News for INFY”.
+- The wider directory is separate from valuation coverage. Listings without adequate financials can still appear in search, watchlists, comparisons and price filters. Missing values display as dashes. Check the price and indicator dates before using them.
 
 ## Run locally
 
 Use Node.js 24 and npm. The web application uses React, Vinext, a Cloudflare Worker and D1.
 
-1. Clone this repository and run `npm ci`. You can run `npm run dev` immediately for the setup screen and the link to the populated web app.
-2. Prepare the market inputs described in [data/README.md](data/README.md) and run `npm run prepare-data`. Alternatively, put a compatible snapshot in `data/universe.json`.
+1. Clone this repository and run `npm ci`. You can run `npm run dev` immediately for market headlines, the setup screen and a link to the populated web app.
+2. Prepare the market inputs described in [data/README.md](data/README.md) and run `npm run prepare-data`. Alternatively, put a compatible snapshot in `data/universe.json`. For a wider directory, supply `EQUITY_L.csv` and run `npm run prepare-listings`.
 3. Run `npm run build` to generate the local Worker configuration.
 4. Create the two local D1 tables with `npm run db:local`.
 5. Start the app with `npm run dev` and open the URL printed in the terminal.
 
 The public deployment uses its own market snapshot. This source repository excludes vendor-supplied price archives, hosted project identifiers, private databases and visitor information. The data preparation script accepts files you supply. No broker credentials are required.
+
+## Market news
+
+The app needs no paid API key. GET `/api/news` aggregates recent publisher links. Add `?symbol=INFY` to narrow by company. The server checks the [Zenpub index](https://github.com/qxakshat/zenpub) and the [GDELT Project](https://www.gdeltproject.org/). It caches responses and respects upstream availability. The browser can also request the shared public index without sending its watchlist. If the providers fail, the interface distinguishes cached or saved articles from newly fetched results.
+
+Titles are matched to company names, symbols and selected aliases. Matches can be wrong or incomplete. Timestamps are formatted in IST and may reflect indexing time. News never changes the valuation score.
 
 ## Code map
 
@@ -30,6 +38,8 @@ The public deployment uses its own market snapshot. This source repository exclu
 | `lib/market.ts` | Ranking, bank-specific valuation, technical indicators and risk flags |
 | `lib/screen.ts` | Filters, rankings and the deterministic research assistant |
 | `lib/feeds.ts` | Price and financial file validation |
+| `app/api/news`, `lib/news.ts` | News aggregation, trusted publisher links and ticker matching |
+| `app/api/listings`, `lib/listings.ts` | Equity directory, price-only entries and missing-data checks |
 | `app/api/market` | End-of-day data checks and cached closes |
 | `app/api/research` | Account-specific watchlists and research inputs |
 | `app/` | Screener, price charts, comparison and scenario controls |
@@ -38,7 +48,7 @@ The public deployment uses its own market snapshot. This source repository exclu
 
 The initial weights are 45% valuation, 35% quality and 20% technicals. The price scenario uses a capped sector multiple adjusted for quality and unusual earnings. Banks use book value. Similar companies may differ in risk and capital structure, so all scenarios need independent review.
 
-Prices use end-of-day observations. The service checks TejHQ and the NSE archive when available. The financial statements are updated separately via CSV. Always check the date, corporate actions and company filings before relying on a result.
+Prices use end-of-day observations. The service checks the NSE archive, a [public bhavcopy mirror](https://github.com/parthparikh88/nse-index-closes) and TejHQ when available. The wider list uses its own dated indicator snapshot. A new price alone does not update that snapshot. The financial statements are updated separately via CSV. Always check the date, corporate actions and company filings before relying on a result.
 
 Run `npm test` for the portable validation tests. The tests in `tests/research.test.mjs` exercise the original December 2026 dataset when you have that snapshot installed.
 

@@ -31,10 +31,10 @@ export function ask(q:string,all:Result[],focus:Result|undefined,list:string[]):
  const clean=s.replace(/\boil (and|&) gas\b/g,'energy group').replace(/indian oil\b/g,'ioc').replace(/oil (india|and natural gas)\b/g,(_,name)=>name==='india'?'oil':'ongc')
  const names=all.filter(r=>[r.sym,r.name].some(t=>(' '+clean.replace(/[?!.:]/g,' ')+' ').includes(' '+t.toLowerCase()+' '))).sort((a,b)=>s.indexOf(a.sym.toLowerCase())-s.indexOf(b.sym.toLowerCase()))
  const targets=names.length?names:focus?[focus]:[]
- if(!names.length&&/\b(compare|vs)\b/.test(s)&&!/peers?|this|these/.test(s))return {message:'I couldn’t match those symbols. Choose up to four companies from Search stocks.',rows:[]}
+ if(!names.length&&/\b(compare|vs)\b/.test(s)&&!/peers?|this|these/.test(s))return {message:'I couldn’t match those symbols. Choose companies from Search stocks.',rows:[]}
  if(names.length===1&&/\b(vs|versus|and|with)\b/.test(s)&&/\bcompare\b|\bvs\b/.test(s)&&!/peer|sector/.test(s))return {message:'I matched only '+names[0].sym+'. Check the other symbol in Search stocks or ask to compare with peers.',rows:names}
  if(names.length>1||(/\bcompare\b|\bvs\b/.test(s)&&targets.length)){
-  const rows=names.length>1?names.slice(0,4):[targets[0],...all.filter(a=>a.sector===targets[0].sector&&a.sym!==targets[0].sym).slice(0,2)]
+  const rows=names.length>1?names:[targets[0],...all.filter(a=>a.sector===targets[0].sector&&a.sym!==targets[0].sym)]
   const best=[...rows].sort((a,b)=>b.score-a.score)[0]
   return {rows,compare:true,message:'Across these companies, '+best.sym+' scores highest at '+best.score+'/100. '+describe(best)}
  }
@@ -84,6 +84,6 @@ export function ask(q:string,all:Result[],focus:Result|undefined,list:string[]):
  let rows=all.filter(r=>ok(r,f,m)&&(!banks||r.bank)&&(!watched||list.includes(r.sym)))
  const highest=/highest upside|largest gap/.test(s)
  if(highest)rows=rows.filter(r=>!r.hold).sort((a,b)=>b.upside-a.upside)
- const num=Math.min(8,+(q.match(/top (\d+)/i)?.[1]||4))
+ const num=Number(q.match(/top\s+(\d+)/i)?.[1])||rows.length
  return {rows:rows.slice(0,num),message:(rows.length?rows.length+(rows.length===1?' match':' matches'):'No matches')+' · '+[watched?'Watchlist':m,...labels].join(', ')+'. '+(rows.length?(highest?'Sorted by model gap. ':'Sorted by score. ')+rows[0].sym+' · '+describe(rows[0]):'Try relaxing one condition.'),apply:(watched||banks||highest)?undefined:{f,m}}
 }

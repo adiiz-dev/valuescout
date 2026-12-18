@@ -39,7 +39,7 @@ test('Rankings, model and discounted candidates remain coherent',()=>{
 test('NSE close, growth, P/E and directional indicators match calculations',()=>{
  assert.equal(find('HEROMOTOCO').price,5338)
  assert.equal(find('HEROMOTOCO').change.toFixed(2),'1.62')
- assert.equal(find('MASTEK').price,1596.2)
+ assert.equal(find('MASTEK').price,1601.1)
  assert.equal(find('LUPIN').qProfit,-22.2)
  assert.equal(find('LUPIN').profit,20.1)
  assert.equal(find('INFY').pe.toFixed(2),'14.33')

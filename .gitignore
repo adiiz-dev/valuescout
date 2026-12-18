@@ -47,3 +47,4 @@ yarn-error.log*
 # Supply a local snapshot from your own data source
 /data/universe.json
 /data/import/
+/data/listings.json

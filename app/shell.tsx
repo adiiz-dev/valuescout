@@ -20,7 +20,7 @@ export function Select({value,set,items,label,placeholder}:{value:string,set:(v:
 }
 export function download(name:string,lines:(string|number|null|boolean)[][]){
  const csv=lines.map(row=>row.map(v=>{
-   const s=String(v??'')
+   const s=typeof v==='string'&&/^[\t\r =+@-]*[=+@-]/.test(v)?"'"+v:String(v??'')
    return /[,\n"]/.test(s)?'"'+s.replaceAll('"','""')+'"':s
  }).join(',')).join('\r\n')
  const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}))

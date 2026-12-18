@@ -13,10 +13,11 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:generate": "drizzle-kit generate",
     "prepare-data": "node --experimental-strip-types scripts/prepare-data.mjs",
-    "test": "node --experimental-strip-types --test tests/portable.test.mjs",
+    "test": "node --experimental-strip-types --test tests/portable.test.mjs tests/discovery.test.mjs",
     "db:local": "node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_lean_iceman.sql",
     "predev": "node scripts/init-local.mjs",
-    "prebuild": "node scripts/init-local.mjs"
+    "prebuild": "node scripts/init-local.mjs",
+    "prepare-listings": "node --experimental-strip-types scripts/prepare-listings.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

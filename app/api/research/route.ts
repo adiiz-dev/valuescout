@@ -1,3 +1,4 @@
+import {validSymbol} from '@/lib/listings'
 import {getDb} from '@/db'
 import {notebooks} from '@/db/schema'
 import {eq} from 'drizzle-orm'
@@ -27,7 +28,7 @@ export async function POST(req:Request){
  let list,inputs
  try{
   const data=JSON.parse(body)
-  if(!Array.isArray(data.list)||data.list.some((v:string)=>!coverage.has(v)))throw Error()
+  if(!Array.isArray(data.list)||data.list.some((v:string)=>!validSymbol(v)))throw Error()
   list=[...new Set(data.list)]
   const lines=Object.keys(data.inputs).map(sym=>columns.map(k=>k==='sym'?sym:data.inputs[sym][k]).join(','))
   inputs=lines.length?parseFundamentals([columns.join(','),...lines].join('\n'),coverage,todayIST()):{}

@@ -1,5 +1,6 @@
 'use client'
 import {useEffect,useState,useRef,useMemo} from 'react'
+import {combine,type Listing} from '@/lib/listings'
 import raw from '@/data/universe.json'
 import {type Stock,type Override,type Snapshot,type Weights,baseDate,measure,todayIST,weights} from '@/lib/market'
 import {dateLabel} from './visuals'
@@ -22,6 +23,8 @@ async function payload<T=Update>(url:string,init?:RequestInit){
  return r.json() as Promise<T>
 }
 export function useMarket(){
+ const [listings,setListings]=useState<Listing[]>([])
+ const [directoryState,setDirectoryState]=useState('Loading NSE listings…')
  const [saved,setSaved]=useState(blank),[w,setW]=useState<Weights>(weights)
  const [remote,setRemote]=useState<Snapshot[]>([]),[local,setLocal]=useState<Snapshot[]>([])
  const [toast,notify]=useState(''),[busy,setBusy]=useState(false),[status,setStatus]=useState(''),[sync,setSync]=useState('Connecting')
@@ -31,9 +34,23 @@ export function useMarket(){
  const tape=useMemo(()=>merge(remote,local),[remote,local])
  const all=useMemo(()=>measure(stocks,tape,saved.inputs,w),[tape,saved.inputs,w])
  const day=tape.at(-1)?.day||baseDate,source=tape.at(-1)?.source||'Research snapshot'
+ const securities=useMemo(()=>combine(all,listings),[all,listings])
+ const [reload,retry]=useState(0)
+ useEffect(()=>{
+  let active=true
+  setDirectoryState('Loading NSE listings…')
+  payload<Listing[]>('/api/listings?day='+day).then(rows=>{
+   if(!active)return
+   if(!Array.isArray(rows)||!rows.length)throw Error()
+   setListings(rows)
+   setDirectoryState('')
+  }).catch(()=>{if(active)setDirectoryState('Could not refresh the wider list. Showing available stocks.')})
+  return ()=>{active=false}
+ },[day,reload])
  async function refresh(manual=true){
   if(busyRef.current)return
   setBusy(true);busyRef.current=true
+  if(manual)retry(n=>n+1)
   if(manual)setStatus('Checking published end-of-day reports…')
   try{
     const params=new URLSearchParams()
@@ -132,6 +149,6 @@ export function useMarket(){
   }catch(e){setStatus(e instanceof Error?e.message:'Unable to read CSV file.')}
  }
  function resetInputs(){setLocal([]);write('scout-files-'+scope.current,[]);update({...saved,inputs:{}});setStatus('Imported values cleared. Using published data.')}
- return {all,day,source,status,saved,star,busy,refresh,notify,toast,sync,now,w,preference,upload,local,resetInputs}
+ return {all,securities,directoryState,day,source,status,saved,star,busy,refresh,notify,toast,sync,now,w,preference,upload,local,resetInputs}
 }
 export type Market=ReturnType<typeof useMarket>

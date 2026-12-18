@@ -21,14 +21,14 @@ function report(day:string){
 }
 async function readReport(day:string){
  const ddmmyyyy=day.split('-').reverse().join('')
- for(const kind of ['tej','nse']){
+ for(const kind of ['nse','mirror','tej']){
   try{
    const url=kind==='tej'?'https://api.tejhq.dev/v1/snapshot/nse?date='+day:
-   'https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_'+ddmmyyyy+'.csv'
-   const r=await fetch(url,{signal:AbortSignal.timeout(5200),redirect:'error'})
+   (kind==='nse'?'https://nsearchives.nseindia.com/products/content/sec_bhavdata_full_':'https://raw.githubusercontent.com/parthparikh88/nse-index-closes/main/bhav/sec_bhavdata_full_')+ddmmyyyy+'.csv'
+   const r=await fetch(url,{signal:AbortSignal.timeout(3800),redirect:'error'})
    if(!r.ok)continue
    const snap=kind==='tej'?parseTej(await r.json(),day,coverage):parseNSE(await r.text(),coverage).find(s=>s.day===day)
-   if(snap&&Object.keys(snap.quotes).length>=coverage.size*0.9)return snap
+   if(snap&&Object.keys(snap.quotes).length>=coverage.size*0.9)return kind==='mirror'?{...snap,source:'NSE report (mirror)'}:snap
   }catch{}
  }
  return null
