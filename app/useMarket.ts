@@ -149,6 +149,6 @@ export function useMarket(){
   }catch(e){setStatus(e instanceof Error?e.message:'Unable to read CSV file.')}
  }
  function resetInputs(){setLocal([]);write('scout-files-'+scope.current,[]);update({...saved,inputs:{}});setStatus('Imported values cleared. Using published data.')}
- return {all,securities,directoryState,day,source,status,saved,star,busy,refresh,notify,toast,sync,now,w,preference,upload,local,resetInputs}
+ return {all,securities,listings,directoryState,day,source,status,saved,star,busy,refresh,notify,toast,sync,now,w,preference,upload,local,resetInputs}
 }
 export type Market=ReturnType<typeof useMarket>

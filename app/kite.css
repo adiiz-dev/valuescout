@@ -1,0 +1,68 @@
+button.kiteMain{gap:7px;padding:0 12px;height:38px;border-color:#34516a;background:#162637;color:#adceff}
+.kiteMain strong{border-radius:6px;background:#264563;padding:0 5px;font-size:.72rem}
+.kiteStock{margin-left:auto;border-radius:7px;border:1px solid #364963;background:#182839;color:#b2d4ff;gap:4px;padding:5px 10px;font-size:.83rem}
+button.kiteMain:hover,.kiteStock:hover{background:#1d354e;border-color:#496c94}
+.modal-kite{width:min(95vw,535px)}
+.kitePane{display:flex;flex-direction:column;gap:17px;padding:20px 23px 24px;font-size:.92rem}
+.kitePane h3{font-size:1.06rem}
+.kitePane p,.kiteHint,.kitePane small{font-size:.87rem;color:#aab9cb;line-height:1.55;font-weight:420}
+.kitePane .finder{padding:0}
+.kitePane .suggest{max-height:32dvh}
+.kiteTabs,.kiteSides,.kiteInputs,.kiteTotals{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kiteTabs{grid-template-columns:repeat(3,1fr);border:1px solid var(--edge);background:#0c131c;border-radius:11px;gap:3px;padding:4px}
+.kiteTabs button{font-size:.89rem;gap:6px;color:var(--muted);border-radius:8px;min-height:37px}
+.kiteTabs button[aria-pressed=true]{color:var(--text);background:#243242;box-shadow:0 1px 4px #0003}
+.kiteTabs button:hover,.kiteLink:hover{color:white}
+.kiteCard,.kiteTotals{border-radius:12px;padding:15px;background:#17212d;border:1px solid #2b3b4b}
+.kiteLine,.kiteLine>b,.kiteHint,.kiteSaved,.kiteCopy,.kitePane a,.kiteConfirm{display:flex;align-items:center;gap:10px}
+.kiteLine{justify-content:space-between;flex-wrap:wrap}
+.kiteLine>b{gap:6px}
+.kiteLine .grow{min-width:0;flex-basis:100px}
+.kiteLine small{display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.kiteClose{padding-top:12px;margin-top:12px;border-top:1px solid #293845}
+.kiteSides button{border-radius:9px;background:var(--raised);color:#bed0dd;border:1px solid #364454;height:40px;font-weight:570}
+.kiteSides button:hover{border-color:#6b87a1}
+.kiteSides button:first-child[aria-pressed=true],.kiteBUY{background:#152f44;color:#83c2ff;border-color:#5696dd}
+.kiteSides button:last-child[aria-pressed=true],.kiteSELL{background:#40232b;color:#ff9a9f;border-color:#e37475}
+.kitePane label{font-size:.85rem;color:#c8d9e6;font-weight:490}
+.kiteInputs label{display:grid;grid-template-rows:auto auto;gap:7px;min-width:0}
+.kitePane .kiteInputs input,.kiteCopy input:not([type=checkbox]){width:100%;min-width:0;outline-offset:1px;background:#0d151e;border-color:#314054;height:43px}
+.kitePane input:not([type=checkbox]):focus{border-color:var(--green)}
+.kiteValue{color:#bacee1;border-bottom:1px solid var(--divider);padding-bottom:13px}
+.kiteValue strong{font-size:1.25rem;color:var(--text)}
+.kiteLink,.kitePane a,.kiteSaved{color:var(--green);font-size:.88rem;font-weight:510}
+.kitePane a{gap:6px;display:inline-flex;text-decoration:none}
+.kitePane a.plain{color:#c6deff}
+.kitePane a:hover{text-decoration:underline}
+.kitePane p[role=alert]{color:#ff9ba6}
+.kiteWide{display:flex;width:100%;min-height:43px}
+.kiteHint{align-items:flex-start;font-size:.81rem;padding-top:15px;border-top:1px solid var(--divider)}
+.kiteHint>svg{margin-top:2px;flex-shrink:0}
+.kiteSetup{display:grid;gap:17px;min-width:0}
+.kiteSetup .kiteCard p,.kiteCard h3+p{margin:10px 0}
+.kiteSteps{margin:0;list-style:none;padding:0;counter-reset:step;min-width:0}
+.kiteSteps li{position:relative;padding-left:38px;counter-increment:step}
+.kiteSteps li:before{content:counter(step);position:absolute;left:0;top:-1px;background:#183630;color:#74e6c3;border-radius:50%;width:25px;height:25px;text-align:center;line-height:25px;font-size:.85rem;font-weight:600}
+.kiteSteps li+li{border-top:1px solid var(--divider);margin-top:17px;padding-top:17px}
+.kiteSteps li+li:before{top:16px}
+.kiteSteps p{margin:6px 0 12px}
+.kiteSteps p:last-child{margin-bottom:0}
+.kiteSteps label{display:block;margin:12px 0 5px}
+.kiteCopy{gap:8px}
+.kiteCopy .plain,.kiteCopy .primary{flex-shrink:0}
+.kiteCopy input[readonly]{color:#b7cff3;font-size:.83rem}
+.kiteOrders .kiteLine{border-bottom:1px solid #2c3846;padding:13px 0;gap:7px}
+.kiteOrders .kiteLine:first-child{padding-top:0}
+.kiteOrders .kiteLine small{margin-top:5px}
+.kiteOrders .icon{width:29px;min-width:29px}
+.kiteOrders em{font-style:normal;font-size:.75rem;padding:2px 5px;border-radius:5px}
+.kiteTotals b{display:block;font-size:1.1rem;letter-spacing:-.02em;overflow-wrap:anywhere}
+.kiteConfirm{align-items:flex-start;cursor:pointer;margin-bottom:16px}
+.kiteConfirm input{min-width:17px;height:17px;margin:2px 0 0;accent-color:var(--green)}
+@media(max-width:1320px){.top .userbar{gap:12px}.top .bar{gap:25px}.top .searchbar{width:195px}}
+@media(max-width:1190px){.top .searchbar{width:38px;justify-content:center}.top .searchbar span,.top .searchbar kbd{display:none}.top nav{gap:14px}}
+@media(max-width:900px){.top .bar{gap:16px}.top nav{gap:12px}.top nav button{gap:5px;font-size:.88rem}.top .userbar{gap:8px}}
+@media(min-width:761px) and (max-width:880px){.top nav button svg{display:none}}
+@media(max-width:760px){.top .bar{gap:0}.top nav{gap:0}.top .searchbar{width:27px}.top .userbar{gap:11px}button.kiteMain{height:33px;padding:0 9px;font-size:.84rem}}
+@media(max-width:530px){.kitePane{padding:16px;gap:14px}.kiteSteps li{padding-left:31px}.kiteSteps li:before{width:22px;height:22px;line-height:22px}.kiteTabs button{font-size:.82rem;gap:4px}.kitePane .plain,.kitePane .primary{padding:0 10px}.kiteCopy input:not([type=checkbox]){padding:0 8px}.kiteTotals b{font-size:1rem}.kitePane .kiteInputs input,.kiteCopy input:not([readonly]){font-size:1rem}}
+@media(max-width:385px){.top .userbar{gap:7px}.kiteMain svg,.kiteTabs svg,.kiteCopy svg{display:none}.kiteTabs button{font-size:.77rem}.kitePane{padding:13px}.kiteOrders .kiteLine{gap:4px}.kiteOrders .kiteLine .grow{flex-basis:90px}.kiteOrders .kiteLine>b{font-size:.8rem}.kiteOrders .kiteLine small{font-size:.73rem}}

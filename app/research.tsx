@@ -1,4 +1,5 @@
 'use client'
+import {KiteButton} from './Kite'
 import {NewsFeed} from './News'
 import {useState} from 'react'
 import {Newspaper,Maximize2,Scale,TriangleAlert,ChartColumn,BookOpen,ShieldCheck,SlidersHorizontal,TrendingUp,Info} from 'lucide-react'
@@ -13,7 +14,7 @@ export function Quote({r,market,expand}:{r:Result,market:Market,expand?:()=>void
  return <><div className="line identity"><Mark s={r.sym} size={45}/><div className="grow"><div className="nameLine"><h2>{r.sym}</h2><span className="exchange">NSE</span></div><p>{r.name}</p></div>
  <StarButton sym={r.sym} saved={market.saved.list.includes(r.sym)} on={()=>market.star(r.sym)}/>
  {expand&&<button className="icon" title="Expand report" aria-label="Expand report" onClick={expand}><Maximize2 size={17}/></button>}</div>
- <div className="quote"><strong>{money(r.price)}</strong><span className={tone(r.change)}>{delta>=0?'+':''}{delta.toFixed(2)} ({signed(r.change,2)})</span><small>1D</small></div>
+ <div className="quote"><strong>{money(r.price)}</strong><span className={tone(r.change)}>{delta>=0?'+':''}{delta.toFixed(2)} ({signed(r.change,2)})</span><small>1D</small><KiteButton sym={r.sym}/></div>
  {r.day!==market.day&&<small>Last available close {dateLabel(r.day)}</small>}</>
 }
 export function Mini({r,market,open,compare,news}:Focus){

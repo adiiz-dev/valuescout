@@ -12,7 +12,9 @@ import {type Mode,type Filters,available,filterCount,modes,ok} from '@/lib/scree
 import {FilterPanel,DataPanel,Guide,Picker,Compare,Scout} from './panels'
 import {Modal,StarButton,Select,download} from './shell'
 import {Full,Mini} from './research'
-type Panel='filters'|'guide'|'data'|'search'|'scout'|'stock'|'profile'|''
+import {KiteContext,KiteDialog,KiteLauncher,type KiteTab} from './Kite'
+import type {OrderDraft} from '@/lib/kite'
+type Panel='kite'|'filters'|'guide'|'data'|'search'|'scout'|'stock'|'profile'|''
 type Field='sym'|'price'|'month'|'pe'|'upside'|'score'|'cap'|'roe'|'change'
 const nav=['Screener','Watchlist','Compare','News'] as const
 const fields:[Field,string,string][]=[['sym','Company','Company ticker'],['price','Price','Last close and daily change'],['month','1M trend','21-session price return'],['pe','P/E','Close divided by trailing earnings per share'],['upside','Est. upside','Model value relative to price. This is an illustrative gap, not a forecast.'],['score','Score','Weighted valuation, company quality and technical signals, out of 100.']]
@@ -33,6 +35,22 @@ function Screener(){
  const [view,show]=useState<typeof nav[number]>('Screener'),[modal,set]=useState<Panel>(''),[mode,setMode]=useState<Mode>('Undervalued')
  const [filter,setFilter]=useState<Filters>(available),[order,sort]=useState<{field:Field,asc:boolean}>({field:'score',asc:false})
  const [newsFirst,newsOpen]=useState(false),[query,setQuery]=useState(''),[picked,pick]=useState(''),[details,detail]=useState(''),[basket,put]=useState<string[]>([])
+ const [orders,updateOrders]=useState<OrderDraft[]>([])
+ const [kite,showKite]=useState<{initial:KiteTab,sym:string}>({initial:'draft',sym:''})
+ function openKite(symbol:string){
+  showKite({initial:!symbol&&orders.length?'basket':'draft',sym:symbol});set('kite')
+ }
+ useEffect(()=>{
+  function linked(){
+   const h=window.location.hash
+   if(h!=='#kite-setup'&&h!=='#kite-return')return
+   showKite({initial:h==='#kite-setup'?'setup':'returned',sym:''});set('kite')
+   history.replaceState(null,'',window.location.pathname)
+  }
+  linked()
+  window.addEventListener('hashchange',linked)
+  return ()=>window.removeEventListener('hashchange',linked)
+ },[])
  const watch=view==='Watchlist',pair=view==='Compare',news=view==='News',wide=mode==='All stocks'||watch
  const savedSymbols=new Set(saved.list)
  const target=watch?market.securities.filter(a=>savedSymbols.has(a.sym)):wide?market.securities:all
@@ -81,13 +99,14 @@ function Screener(){
   return ()=>window.removeEventListener('keydown',keyboard)
  },[modal])
  const count=filterCount(filter),stale=days(market.now,market.day)>4
- const titles:Record<Panel,string>={filters:'Filters & scoring',guide:'How it works',data:'Market data',search:'Search stocks',scout:'Ask Scout',stock:'Stock analysis',profile:'Research workspace','':''}
+ const titles:Record<Panel,string>={kite:'Kite by Zerodha',filters:'Filters & scoring',guide:'How it works',data:'Market data',search:'Search stocks',scout:'Ask Scout',stock:'Stock analysis',profile:'Research workspace','':''}
  const close=()=>set('')
- return <>
+ return <KiteContext.Provider value={openKite}>
  <header className="top"><div className="wrap bar">
  <button className="brand" aria-label="ValueScout home" onClick={()=>{go('Screener');setMode('Undervalued')}}><Emblem/><span>Value<span>Scout</span></span></button>
  <nav>{nav.map((name,i)=>{const Icon=[LayoutGrid,Star,Scale,Newspaper][i];return <button key={name} onClick={()=>go(name)} className={view===name?'selected':''}><Icon size={17} strokeWidth={1.9}/>{name}{i===1&&saved.list.length>0&&<sup>{saved.list.length}</sup>}</button>})}</nav>
  <div className="userbar"><button className="searchbar" aria-label="Search stocks" onClick={()=>set('search')}><Search size={18}/><span>Search stocks…</span><kbd>/</kbd></button>
+ <KiteLauncher count={orders.length} open={()=>openKite('')}/>
  <button className="avatar" title="Your workspace" aria-label="Your workspace" onClick={()=>set('profile')}><CircleUserRound size={22} strokeWidth={1.8}/></button></div>
  </div></header>
  <main className="wrap">
@@ -129,8 +148,8 @@ function Screener(){
  <footer><span>For research only. Estimated upside is a model scenario, not a forecast.</span><div><button onClick={()=>set('data')}>Data sources</button><button onClick={()=>set('guide')}>Methodology</button></div></footer>
  </main>
  {modal&&<Modal key={modal} title={titles[modal]} close={close} variant={'modal-'+modal}>
- {modal==='filters'?<FilterPanel initial={filter} apply={apply} market={market}/>:modal==='guide'?<Guide market={market}/>:modal==='data'?<DataPanel market={market}/>:modal==='scout'?<Scout focus={r||all[0]} market={market} open={open} compare={compare} apply={apply}/>:modal==='search'?<Picker all={market.securities} choose={open}/>:modal==='stock'?scored(active)?<Full key={active.sym} newsFirst={newsFirst} market={market} r={active} open={s=>{open(s);document.querySelector('dialog')?.scrollTo(0,0)}} compare={compare}/>:<ListingReport full key={active.sym} r={active} market={market} open={open} compare={compare}/>:<div className="pane profile"><p>Your stock research</p><small>{saved.list.length} saved stocks · {market.sync}</small>{market.sync==='This browser'&&<p>Guest watchlists and imports stay in this browser. Other visitors cannot view them from their own devices.</p>}{market.sync==='Synced'&&<p>Watchlist and financial inputs sync to your account. Price file imports stay in this browser.</p>}<button className="plain" onClick={()=>go('Watchlist')}><Star size={17}/>Watchlist</button><button className="plain" onClick={()=>set('data')}><Database size={17}/>Market data & imports</button><button className="plain" onClick={()=>set('guide')}><BookOpen size={17}/>How it works</button></div>}
+ {modal==='kite'?<KiteDialog market={market} orders={orders} update={updateOrders} {...kite}/>:modal==='filters'?<FilterPanel initial={filter} apply={apply} market={market}/>:modal==='guide'?<Guide market={market}/>:modal==='data'?<DataPanel market={market}/>:modal==='scout'?<Scout focus={r||all[0]} market={market} open={open} compare={compare} apply={apply}/>:modal==='search'?<Picker all={market.securities} choose={open}/>:modal==='stock'?scored(active)?<Full key={active.sym} newsFirst={newsFirst} market={market} r={active} open={s=>{open(s);document.querySelector('dialog')?.scrollTo(0,0)}} compare={compare}/>:<ListingReport full key={active.sym} r={active} market={market} open={open} compare={compare}/>:<div className="pane profile"><p>Your stock research</p><small>{saved.list.length} saved stocks · {market.sync}</small>{market.sync==='This browser'&&<p>Guest watchlists and imports stay in this browser. Other visitors cannot view them from their own devices.</p>}{market.sync==='Synced'&&<p>Watchlist and financial inputs sync to your account. Price file imports stay in this browser.</p>}<button className="plain" onClick={()=>go('Watchlist')}><Star size={17}/>Watchlist</button><button className="plain" onClick={()=>set('data')}><Database size={17}/>Market data & imports</button><button className="plain" onClick={()=>set('guide')}><BookOpen size={17}/>How it works</button></div>}
  </Modal>}
  {market.toast&&!modal&&<div className="toast" role="status">{market.toast}<button onClick={()=>market.notify('')} aria-label="Dismiss"><X size={15}/></button></div>}
- </>
+ </KiteContext.Provider>
 }
